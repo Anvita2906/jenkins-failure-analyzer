@@ -48,8 +48,8 @@ pipeline {
     stages {
         stage('Deploy to K8s') {
             steps {
-                sh 'kubectl apply -f k8s/deployment.yaml'
-                sh 'kubectl rollout status deployment/payment-api -n payments-prod --timeout=30s'
+                sh '/usr/local/bin/kubectl apply -f k8s/deployment.yaml'
+                sh '/usr/local/bin/kubectl rollout status deployment/payment-api -n payments-prod --timeout=30s'
             }
         }
     }

@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-api
+  namespace: payments-prod
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payment-api
+  template:
+    metadata:
+      labels:
+        app: payment-api
+    spec:
+      containers:
+      - name: app
+        image: polinux/stress
+        resources:
+          limits:
+            memory: "50Mi"
+        command: ["stress"]
+        args: ["--vm", "1", "--vm-bytes", "200M"]

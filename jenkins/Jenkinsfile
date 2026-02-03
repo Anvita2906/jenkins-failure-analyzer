@@ -1,0 +1,80 @@
+// pipeline {
+//     agent any
+
+//     stages {
+//         stage('Build') {
+//             steps {
+//                 sh 'echo Building'
+//             }
+//         }
+
+//         stage('Fail on purpose') {
+//             steps {
+//                 sh 'exit 1'
+//             }
+//         }
+//     }
+
+//     post {
+//         failure {
+//             script {
+//                 def logLines = currentBuild.rawBuild.getLog(300)
+//                 def logText = logLines.join("\n")
+
+//                 writeFile file: 'failure_payload.json', text: """
+// {
+//   "job_name": "${env.JOB_NAME}",
+//   "build_number": "${env.BUILD_NUMBER}",
+//   "build_url": "${env.BUILD_URL}",
+//   "git_commit": "${env.GIT_COMMIT}",
+//   "branch": "${env.GIT_BRANCH}",
+//   "failed_stage": "${env.STAGE_NAME}",
+//   "logs": ${groovy.json.JsonOutput.toJson(logText)}
+// }
+// """
+//                 sh """
+//                 curl -X POST http://localhost:8000/ingest \
+//                   -H 'Content-Type: application/json' \
+//                   --data @failure_payload.json
+//                 """
+//             }
+//         }
+//     }
+// }
+
+pipeline {
+    agent any
+
+    stages {
+        stage('Deploy to K8s') {
+            steps {
+                sh 'kubectl apply -f k8s/deployment.yaml'
+                sh 'kubectl rollout status deployment/payment-api -n payments-prod --timeout=30s'
+            }
+        }
+    }
+
+    post {
+        failure {
+            script {
+                def logText = currentBuild.rawBuild.getLog(300).join("\n")
+
+                writeFile file: 'failure_payload.json', text: """
+{
+  "job_name": "${env.JOB_NAME}",
+  "build_number": "${env.BUILD_NUMBER}",
+  "failed_stage": "${env.STAGE_NAME}",
+  "namespace": "payments-prod",
+  "logs": ${groovy.json.JsonOutput.toJson(logText)}
+}
+"""
+                sh """
+                curl -X POST http://localhost:8000/ingest \
+                  -H 'Content-Type: application/json' \
+                  --data @failure_payload.json
+                """
+            }
+        }
+    }
+}
+

@@ -51,50 +51,48 @@ The goal is to reduce **time-to-diagnosis** and make Jenkins failures immediatel
 
 ## Architecture
 
+```text
 Jenkins Pipeline
         |
         v
-+-----------------------+
-|  Analyzer API         |
-|  (FastAPI)            |
-+-----------------------+
++---------------------------+
+| Analyzer API (FastAPI)    |
++---------------------------+
         |
         v
-+-----------------------+
-| Kubernetes Event      |
-| Fetcher               |
-+-----------------------+
++---------------------------+
+| Kubernetes Event Fetcher  |
++---------------------------+
         |
         v
-+-----------------------+
-| Failure Classification|
-| (infra / app / config)|
-+-----------------------+
++---------------------------+
+| Failure Classification   |
+| (infra / app / config)   |
++---------------------------+
         |
         v
-+-----------------------+
-| Failure Pattern       |
-| Detection             |
-+-----------------------+
++---------------------------+
+| Failure Pattern Detection|
++---------------------------+
         |
         v
-+-----------------------+
-| Root Cause Explanation|
-| (LLM - constrained)   |
-+-----------------------+
++---------------------------+
+| Root Cause Explanation   |
+| (LLM - constrained)      |
++---------------------------+
         |
         v
-+-----------------------+
-| Remediation Playbook  |
-| (Generic Templates)   |
-+-----------------------+
++---------------------------+
+| Remediation Playbook     |
+| (Generic Templates)      |
++---------------------------+
         |
         v
-+-----------------------+
-| Slack Notification    |
-+-----------------------+
++---------------------------+
+| Slack Notification       |
++---------------------------+
 
-
+```
 
 ## Failure Classification Logic
 

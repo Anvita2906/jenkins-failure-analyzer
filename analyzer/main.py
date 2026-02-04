@@ -10,11 +10,6 @@ from analyzer.slack import send_to_slack
 from analyzer.patterns import detect_failure_pattern
 from analyzer.templates import TEMPLATES
 from analyzer.llm import render_playbook
-from analyzer.memory import (
-    generate_signature,
-    check_seen_before,
-    record_failure
-)
 
 app = FastAPI()
 
@@ -69,30 +64,12 @@ async def ingest_failure(request: Request):
     root_cause = explain_failure(prompt)
     payload["root_cause_summary"] = root_cause
 
-    # 7. Store and lookup memory
-    signature = generate_signature(
-        payload["failure_type"],
-        payload["failure_pattern"],
-        payload["k8s_events"]
-    )
-
-    seen = check_seen_before(signature)
-
-    if seen:
-        payload["seen_before"] = True
-        payload["previous_occurrences"] = seen["count"]
-    else:
-        payload["seen_before"] = False
-        payload["previous_occurrences"] = 0
-
-    record_failure(signature, payload["root_cause_summary"])
-
-    # 8. Save enriched failure record
+    # 7. Save enriched failure record
     timestamp = datetime.utcnow().isoformat()
     with open(f"failures/{timestamp}.json", "w") as f:
         json.dump(payload, f, indent=2)
     
-    # 9. Slack Integration using incoming webhook
+    # 8. Slack Integration using incoming webhook
     send_to_slack(payload)
 
     return {"status": "saved"}

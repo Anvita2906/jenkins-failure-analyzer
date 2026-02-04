@@ -13,17 +13,8 @@ def send_to_slack(payload: dict):
         f"*Build:* #{payload.get('build_number')}\n"
         f"*Namespace:* {payload.get('namespace')}\n"
         f"*Failure Type:* {payload.get('failure_type')}\n"
-        f"*Failure Pattern:* {payload.get('failure_pattern')}\n"
-    )
-
-    # ---- Seen-before memory signal (NEW) ----
-    if payload.get("seen_before"):
-        message += (
-            f"⚠️ *Seen before:* {payload.get('previous_occurrences')} times\n"
-        )
-
-    message += (
-        f"\n*🧠 Root Cause Summary*\n"
+        f"*Failure Pattern:* {payload.get('failure_pattern')}\n\n"
+        f"*🧠 Root Cause Summary*\n"
         f"{payload.get('root_cause_summary')}\n\n"
         f"*🛠 Remediation Playbook*\n"
         f"{payload.get('remediation_playbook')}\n\n"
@@ -34,3 +25,4 @@ def send_to_slack(payload: dict):
         SLACK_WEBHOOK_URL,
         json={"text": message}
     )
+

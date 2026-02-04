@@ -54,6 +54,9 @@ def render_playbook(template: dict, context: dict) -> str:
             {context}
 
             Rules:
+            - Do NOT treat Jenkins tool selection warnings as failure causes
+            - Focus on deployment and runtime failures
+            - Prefer Kubernetes signals over Jenkins setup logs
             - Do NOT invent new steps
             - Do NOT add hardcoded values
             - Keep instructions generic but contextual

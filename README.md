@@ -14,7 +14,6 @@ This project is a **Kubernetes-aware Jenkins failure analyzer** that:
 
 The goal is to reduce **time-to-diagnosis** and make Jenkins failures immediately actionable.
 
----
 
 ## Key Features
 
@@ -36,7 +35,6 @@ The goal is to reduce **time-to-diagnosis** and make Jenkins failures immediatel
 - **Slack-first delivery**  
   Engineers receive concise, structured failure context where they already work.
 
----
 
 ## How It Works
 
@@ -50,57 +48,53 @@ The goal is to reduce **time-to-diagnosis** and make Jenkins failures immediatel
    - Builds a remediation playbook  
 4. The final output is sent to Slack
 
----
 
 ## Architecture
 
-┌────────────┐
-│  Jenkins   │
-│ Pipeline   │
-└─────┬──────┘
-      │  Failure (logs + metadata)
-      ▼
-┌────────────────────────┐
-│  Analyzer API (FastAPI)│
-└─────────┬──────────────┘
-          │
-          ▼
-┌────────────────────────┐
-│ Kubernetes Event Fetch │
-│ (API / kubectl)        │
-└─────────┬──────────────┘
-          │
-          ▼
-┌────────────────────────┐
-│ Failure Classification │
-│ (infra / app / config) │
-└─────────┬──────────────┘
-          │
-          ▼
-┌────────────────────────┐
-│ Failure Pattern Detect │
-│ (e.g. RESOURCE_EXHAUST)│
-└─────────┬──────────────┘
-          │
-          ▼
-┌────────────────────────┐
-│ Root Cause Explanation │
-│ (LLM, constrained)     │
-└─────────┬──────────────┘
-          │
-          ▼
-┌────────────────────────┐
-│ Remediation Playbook   │
-│ (generic templates)    │
-└─────────┬──────────────┘
-          │
-          ▼
-┌────────────────────────┐
-│ Slack Notification     │
-└────────────────────────┘
+Jenkins Pipeline
+        |
+        v
++-----------------------+
+|  Analyzer API         |
+|  (FastAPI)            |
++-----------------------+
+        |
+        v
++-----------------------+
+| Kubernetes Event      |
+| Fetcher               |
++-----------------------+
+        |
+        v
++-----------------------+
+| Failure Classification|
+| (infra / app / config)|
++-----------------------+
+        |
+        v
++-----------------------+
+| Failure Pattern       |
+| Detection             |
++-----------------------+
+        |
+        v
++-----------------------+
+| Root Cause Explanation|
+| (LLM - constrained)   |
++-----------------------+
+        |
+        v
++-----------------------+
+| Remediation Playbook  |
+| (Generic Templates)   |
++-----------------------+
+        |
+        v
++-----------------------+
+| Slack Notification    |
++-----------------------+
 
 
----
 
 ## Failure Classification Logic
 
@@ -112,7 +106,6 @@ The goal is to reduce **time-to-diagnosis** and make Jenkins failures immediatel
 
 Kubernetes signals are always given higher priority than Jenkins setup logs.
 
----
 
 ## Remediation Playbooks
 
@@ -130,7 +123,6 @@ Each playbook contains:
 
 Playbooks are rendered into human-readable steps using failure context.
 
----
 
 ## Example Slack Output
 
@@ -155,8 +147,6 @@ a BackOff state due to memory exhaustion in Kubernetes.
 Retry the pipeline only after applying the remediation steps above.
 
 
----
-
 ## Tech Stack
 
 - Jenkins – CI pipeline  
@@ -166,7 +156,6 @@ Retry the pipeline only after applying the remediation steps above.
 - Slack Webhooks – Notifications  
 - LLM (OpenAI) – Explanation rendering (constrained usage)
 
----
 
 ## Why This Design
 
@@ -175,7 +164,6 @@ Retry the pipeline only after applying the remediation steps above.
 - Produces actionable output instead of raw logs  
 - Mirrors real SRE and DevOps debugging workflows  
 
----
 
 ## Future Extensions (Optional)
 
@@ -184,7 +172,6 @@ Retry the pipeline only after applying the remediation steps above.
 - PR comment integration
 - Metrics and trend analysis
 
----
 
 ## Summary
 
